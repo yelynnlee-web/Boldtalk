@@ -1,0 +1,97 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:1rem 0;max-width:640px}
+.section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.75rem}
+.q-row{margin-bottom:1.25rem}
+.q-row:last-child{margin-bottom:0}
+.q-text{font-size:14px;color:var(--color-text-primary);font-weight:500;margin-bottom:.5rem;line-height:1.5}
+.q-sub{font-size:12px;color:var(--color-text-secondary);margin-bottom:.6rem}
+.scale-row{display:flex;align-items:center;gap:6px}
+.scale-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-tertiary);margin-top:4px}
+.scale-btn{width:36px;height:36px;border-radius:50%;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);font-size:13px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;transition:all .15s;flex-shrink:0}
+.scale-btn:hover{background:var(--color-background-secondary);border-color:var(--color-border-primary)}
+.scale-btn.active{background:#534AB7;border-color:#534AB7;color:#EEEDFE}
+.radio-group{display:flex;flex-direction:column;gap:8px}
+.radio-item{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--color-text-primary);cursor:pointer;padding:6px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.radio-item:hover{background:var(--color-background-secondary)}
+.radio-item input{accent-color:#534AB7;width:15px;height:15px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:.75rem 0}
+.comment-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.comment-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.comment-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+</style>
+<div class="wrap">
+
+<div class="section">
+  <div class="section-label">A. 응답자 분류</div>
+  <div class="q-row">
+    <div class="q-text">1. 귀하의 연령대는?</div>
+    <div class="radio-group">
+      <label class="radio-item"><input type="radio" name="age" value="10"> 10대</label>
+      <label class="radio-item"><input type="radio" name="age" value="20"> 20대</label>
+      <label class="radio-item"><input type="radio" name="age" value="30"> 30대</label>
+      <label class="radio-item"><input type="radio" name="age" value="40"> 40대</label>
+      <label class="radio-item"><input type="radio" name="age" value="50"> 50대 이상</label>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">B. 시청 전 대비 인식 변화 <span style="font-size:11px;font-weight:400;color:var(--color-text-tertiary)">(회고형 · 5점 척도)</span></div>
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem">이 영상을 보기 전과 비교했을 때, 아래 각 항목이 얼마나 달라졌나요?</div>
+  <div id="scale-qs"></div>
+</div>
+
+<div class="section">
+  <div class="section-label">C. 행동 변화</div>
+  <div class="q-row">
+    <div class="q-text">이 영상을 주변에 공유하고 싶다는 생각이 드셨나요?</div>
+    <div class="radio-group">
+      <label class="radio-item"><input type="radio" name="share" value="yes_did"> 이미 공유했다</label>
+      <label class="radio-item"><input type="radio" name="share" value="yes_will"> 공유할 의향이 있다</label>
+      <label class="radio-item"><input type="radio" name="share" value="no"> 아니다</label>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">D. 주관식</div>
+  <div class="comment-box">
+    <div class="comment-title">댓글로 남겨주세요</div>
+    <div class="comment-desc">이 영상을 보고 가장 크게 달라진 생각, 또는 앞으로 다뤄줬으면 하는 주제가 있다면 영상 댓글에 자유롭게 남겨주세요.</div>
+  </div>
+</div>
+
+</div>
+<script>
+const scaleQs = [
+  {id:'q1', label:'장애인의 일상에 대한 이해도가 높아졌다'},
+  {id:'q3', label:'장애인 이슈에 더 관심을 갖게 됐다'},
+  {id:'q5', label:'장애인 관련 미디어 콘텐츠가 더 필요하다고 느끼게 됐다'},
+];
+const container = document.getElementById('scale-qs');
+scaleQs.forEach((q,qi)=>{
+  const row = document.createElement('div');
+  row.className='q-row';
+  row.innerHTML=`<div class="q-text">Q${qi+1}. ${q.label}</div><div class="q-sub">1 = 전혀 변화 없음 &nbsp;·&nbsp; 5 = 매우 많이 변화</div><div class="scale-row" id="sr-${q.id}"></div><div class="scale-labels"><span>변화 없음</span><span>매우 많이 변화</span></div>`;
+  if(qi < scaleQs.length-1){
+    const div=document.createElement('div');div.className='divider';
+    row.appendChild(div);
+  }
+  container.appendChild(row);
+  const sr=document.getElementById('sr-'+q.id);
+  [1,2,3,4,5].forEach(v=>{
+    const btn=document.createElement('button');
+    btn.className='scale-btn';
+    btn.textContent=v;
+    btn.onclick=()=>{
+      sr.querySelectorAll('.scale-btn').forEach((b,i)=>{
+        b.classList.toggle('active', i+1===v);
+      });
+    };
+    sr.appendChild(btn);
+  });
+});
+</script>
